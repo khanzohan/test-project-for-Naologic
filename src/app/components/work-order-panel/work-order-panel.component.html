@@ -1,0 +1,37 @@
+<div class="panel-backdrop" (click)="onBackdropClick()"></div>
+<aside class="panel" (click)="$event.stopPropagation()">
+  <header class="panel-header">
+    <h2 class="panel-title">Work Order Details</h2>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel-form">
+    <div class="form-group">
+      <label for="name">Work Order Name</label>
+      <input id="name" type="text" formControlName="name" class="form-control" placeholder="Enter name" />
+      <span class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Required</span>
+    </div>
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" formControlName="status" class="form-control">
+        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="startDate">Start Date</label>
+      <input id="startDate" type="date" formControlName="startDate" class="form-control" />
+      <span class="error" *ngIf="form.get('startDate')?.invalid && form.get('startDate')?.touched">Required</span>
+    </div>
+    <div class="form-group">
+      <label for="endDate">End Date</label>
+      <input id="endDate" type="date" formControlName="endDate" class="form-control" />
+      <span class="error" *ngIf="form.get('endDate')?.invalid && form.get('endDate')?.touched">Required</span>
+      <span class="error" *ngIf="form.get('endDate')?.errors?.['min']">End date must be after start date</span>
+    </div>
+    <p class="overlap-error" *ngIf="overlapError">
+      This date range overlaps with an existing work order on the same work center.
+    </p>
+    <div class="panel-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary">{{ isCreate ? 'Create' : 'Save' }}</button>
+    </div>
+  </form>
+</aside>

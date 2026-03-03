@@ -1,0 +1,106 @@
+<div class="timeline-wrap">
+  <header class="timeline-header">
+    <div class="header-main">
+      <h1 class="title">Work Orders</h1>
+    </div>
+    <div class="timescale">
+      <label for="zoom">Timescale:</label>
+      <select id="zoom" [ngModel]="zoom" (ngModelChange)="setZoom($event)">
+        <option *ngFor="let o of zoomOptions" [value]="o.value">{{ o.label }}</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="timeline-body">
+    <div class="labels-col">
+      <div class="labels-header"></div>
+      <div
+        *ngFor="let wc of workCenters; trackBy: trackByDocId"
+        class="label-row"
+        [style.height.px]="rowHeightPx"
+      >
+        {{ wc.data.name }}
+      </div>
+    </div>
+
+    <div class="timeline-col" #timelineScroll>
+      <div
+        class="timeline-inner"
+        [style.width.px]="timelineWidthPx"
+        [style.minWidth.px]="timelineWidthPx"
+        [style.height.px]="timelineContentHeightPx"
+      >
+        <div class="timeline-header-row" [style.height.px]="rowHeightPx">
+          <div
+            *ngFor="let h of getHeaderDates()"
+            class="header-cell"
+            [style.left.px]="h.leftPx"
+          >
+            {{ h.label }}
+          </div>
+        </div>
+
+        <div
+          *ngFor="let wc of workCenters; trackBy: trackByDocId"
+          class="timeline-row"
+          [style.height.px]="rowHeightPx"
+          (click)="onTimelineClick(wc.docId, $event)"
+          (dblclick)="onTimelineDoubleClick(wc.docId, $event)"
+          title="Double-click to add work order"
+        >
+          <div
+            class="today-line"
+            *ngIf="todayPositionPx >= 0 && todayPositionPx <= timelineWidthPx"
+            [style.left.px]="todayPositionPx"
+          ></div>
+          <ng-container *ngFor="let order of getOrdersForCenter(wc.docId); trackBy: trackByDocId">
+            <div
+              class="work-order-bar"
+              [ngClass]="[getStatusClass(order.data.status), menuOpenForDocId === order.docId ? 'menu-open' : '']"
+              [style.left]="getBarStyle(order)['left']"
+              [style.width]="getBarStyle(order)['width']"
+              (click)="$event.stopPropagation()"
+            >
+              <div class="bar-text">
+                <span class="bar-name">{{ order.data.name }}</span>
+                <span class="bar-status">{{ order.data.status === 'in-progress' ? 'In Progress' : (order.data.status === 'open' ? 'Open' : (order.data.status === 'complete' ? 'Complete' : 'Blocked')) }}</span>
+              </div>
+              <div class="bar-actions">
+                <button
+                  type="button"
+                  class="menu-trigger"
+                  (click)="toggleMenu(order.docId); $event.stopPropagation()"
+                  aria-label="Open actions menu"
+                  title="Actions"
+                >
+                  <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/>
+                  </svg>
+                </button>
+                <div
+                  class="actions-menu"
+                  *ngIf="menuOpenForDocId === order.docId"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button type="button" (click)="openEdit(order)">Edit</button>
+                  <button type="button" (click)="deleteOrder(order)">Delete</button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-work-order-panel
+  *ngIf="panelOpen"
+  [mode]="panelMode"
+  [workCenterId]="panelWorkCenterId"
+  [initialStartDate]="panelStartDate"
+  [initialEndDate]="panelEndDate"
+  [editOrder]="panelEditOrder"
+  (close)="closePanel()"
+  (saved)="onPanelSaved()"
+></app-work-order-panel>
