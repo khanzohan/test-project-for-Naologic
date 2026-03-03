@@ -6,10 +6,10 @@ Angular 17+ application for the Naologic Frontend Engineer technical test. An in
 
 ```bash
 npm install
-ng serve
+npm start
 ```
 
-Open [http://localhost:4200](http://localhost:4200).
+Or `ng serve`. Open [http://localhost:4200](http://localhost:4200).
 
 ## Setup
 
@@ -19,12 +19,12 @@ Open [http://localhost:4200](http://localhost:4200).
 
 ## What's implemented
 
-- **Timeline grid** with Day / Week / Month zoom (timescale dropdown)
-- **Work center rows** (left column fixed, timeline scrolls horizontally)
-- **Work order bars** with status badges (Open, In Progress, Complete, Blocked) and colors per spec
-- **Current day indicator** (red vertical line)
-- **Click empty timeline area** → opens Create panel with start/end date pre-filled from click position
-- **Three-dot menu** on each bar → Edit / Delete
+- **Timeline grid** with Day / Week / Month zoom (timescale dropdown). Timeline **fits viewport width** (no horizontal scroll).
+- **Work center rows** (left column fixed; timeline fills the remaining width).
+- **Work order bars** in a **two-row layout**: title on top, status badge (Open, In Progress, Complete, Blocked) below; colors per spec. Minimum width so short bars stay readable.
+- **Current day indicator** (red vertical line).
+- **Double-click** empty timeline row → opens Create panel with start/end date pre-filled from click position. Single click on empty area closes the actions menu.
+- **Three-dot menu** on each bar (all statuses) → Edit / Delete. Menu closes on outside click.
 - **Create/Edit slide-out panel** (right) with:
   - Work Order Name (required)
   - Status (dropdown, default Open)
@@ -52,9 +52,9 @@ Open [http://localhost:4200](http://localhost:4200).
 
 ## Approach
 
-1. **Date positioning:** Visible range is computed from zoom (e.g. ±2 weeks for Day). Bar left/width are derived from start/end dates as a fraction of that range.
+1. **Date positioning:** Visible range is computed from zoom (e.g. ±2 weeks for Day). Bar left/width are derived from start/end dates as a fraction of that range. Timeline total width is set to the container width so the scale fits the viewport (no horizontal scroll).
 2. **Overlap:** Before create/update, we check that no other order on the same work center has a range that intersects the new range (excluding the order being edited).
-3. **Click-to-create:** Click position is converted to a date in the visible range; that date and date+7 days pre-fill the Create panel.
+3. **Double-click to create:** Double-click position is converted to a date in the visible range; that date and date+7 days pre-fill the Create panel.
 
 ## Loom demo
 
